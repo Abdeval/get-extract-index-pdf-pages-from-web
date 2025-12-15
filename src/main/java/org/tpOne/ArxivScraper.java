@@ -26,19 +26,19 @@ public class ArxivScraper {
      * @return List of ArxivPaper objects
      */
     public List<ArxivPaper> extractAllPapersData(String url) throws IOException {
-        System.out.println("Connecting to ArXiv: " + url);
+        System.out.println("Connecting to Arxiv: " + url);
 
-        // Connect to the URL and get the HTML document
+        // Connect to the URL AND GET THE HTML document
         Document doc = Jsoup.connect(url)
                 .userAgent("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36")
                 .timeout(30000)
                 .get();
 
-        // Select all paper entries (dd elements contain the paper information)
+        // Select all paper entries
         Elements paperElements = doc.select("dl > dd");
         Elements titleElements = doc.select("dl > dt");
 
-        System.out.println("Found " + paperElements.size() + " papers");
+        System.out.println("Found " + paperElements.size() + " pappers");
 
         int paperId = 1;
 
@@ -98,11 +98,12 @@ public class ArxivScraper {
      * Process N papers: download PDFs and extract content
      * @param n Number of papers to process
      */
+
     public void processNPapers(int n) {
         int count = Math.min(n, listofArxivPapers.size());
-        System.out.println("\nProcessing first " + count + " papers...");
+        System.out.println("\nProcessing first " + count + " pappers...");
 
-        for (int i = 0; i < count; i++) {
+        for(int i = 0; i < count; i++) {
             ArxivPaper paper = listofArxivPapers.get(i);
             System.out.println("\n[" + (i + 1) + "/" + count + "] Processing paper: " + paper.getPaperId());
 
@@ -113,7 +114,7 @@ public class ArxivScraper {
 
                 // Extract content from PDF
                 System.out.println("Extracting content...");
-                paper.extractContentfromPDF();
+                paper.extractContentFromPDF();
 
                 System.out.println("Successfully processed paper " + paper.getPaperId());
 
@@ -129,5 +130,10 @@ public class ArxivScraper {
     public List<ArxivPaper> getListofArxivPapers() {
         return listofArxivPapers;
     }
-}
 
+    public static void main(String[] args) throws IOException {
+        ArxivScraper scraper = new ArxivScraper();
+        List<ArxivPaper> papers = scraper.extractAllPapersData("https://arxiv.org/list/cs/new");
+        scraper.processNPapers(3); // Process first 3 papers as a test
+    }
+}
